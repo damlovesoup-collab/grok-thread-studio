@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grok Thread Studio — X Thread Formatter & AI Copilot</title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --card: #141418;
+      --border: #26262e;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --accent: #ffffff;
+      --accent-text: #0a0a0c;
+      --blue: #1d9bf0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 0.72rem; background: #1f2937; color: #60a5fa; padding: 2px 8px; border-radius: 999px; border: 1px solid #374151; }
+    main { max-width: 1100px; margin: 24px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    h2 { margin: 0 0 14px; font-size: 1rem; color: var(--text); }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; background: #0f0f13; border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.92rem; margin-bottom: 14px;
+    }
+    textarea { min-height: 170px; resize: vertical; }
+    .row { display: flex; gap: 10px; }
+    button {
+      cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600;
+      font-size: 0.9rem; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--accent); color: var(--accent-text); flex: 1; }
+    .btn-demo { background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
+    .tweet-card {
+      background: #0f0f13; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-bottom: 12px; position: relative;
+    }
+    .tweet-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .tweet-body { white-space: pre-wrap; font-size: 0.93rem; }
+    .copy-btn {
+      background: #1f1f26; color: var(--text); font-size: 0.75rem; padding: 4px 10px; border-radius: 6px;
+    }
+    .status { font-size: 0.82rem; color: #34d399; margin-top: 8px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">⚡ Grok Thread Studio <span class="badge">Zero-Backend xAI Client</span></div>
+    <div style="font-size:0.82rem;color:var(--muted);">Client-Side API & Demo Sandbox</div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Draft & Configure</h2>
+      <label for="apiKey">xAI API Key (Optional — leave blank to use Demo Mode)</label>
+      <input id="apiKey" type="password" placeholder="xai-..." />
+
+      <div class="row">
+        <div style="flex:1">
+          <label for="model">Grok Model</label>
+          <select id="model">
+            <option value="grok-3-latest">grok-3-latest</option>
+            <option value="grok-3-mini-latest">grok-3-mini-latest</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <label for="tone">Thread Tone</label>
+          <select id="tone">
+            <option value="builder">Sharp Builder / Technical</option>
+            <option value="story">Viral Storytelling</option>
+            <option value="analytical">Concise Analytical</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="topic">Raw Notes, Article Draft, or Topic</label>
+      <textarea id="topic" placeholder="Paste rough notes or describe what you want to turn into a structured X thread...">Building a lightweight zero-backend web app using vanilla JS and the xAI Grok API to format long-form thoughts into clean, high-retention X threads with instant character counting.</textarea>
+
+      <div class="row">
+        <button class="btn-primary" onclick="generateThread()">Generate with Grok API</button>
+        <button class="btn-demo" onclick="runDemo()">Run Demo Mode</button>
+      </div>
+      <div id="status" class="status"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Structured X Thread Preview</h2>
+      <div id="output"></div>
+    </section>
+  </main>
+
+  <script>
+    const sampleThreads = {
+      builder: [
+        "1/4 Most AI wrappers bloat simple workflows with heavy backends and auth walls.\n\nHere is how we built a zero-backend X Thread Studio powered directly by the xAI Grok API in a single HTML file:",
+        "2/4 Architecture:\n• Pure client-side fetch to api.x.ai/v1/chat/completions\n• Keys stay strictly in browser memory\n• Automatic 280-char boundary splitting & hook optimization",
+        "3/4 Why Grok excels here:\nLow latency + crisp instruction adherence on JSON array outputs means zero regex cleanup when formatting multi-tweet threads.",
+        "4/4 Try switching tones on the left or plug in your xAI API key to turn rough engineering notes into ready-to-post threads in seconds."
+      ],
+      story: [
+        "1/3 I used to spend 45 minutes chopping a 500-word note into tweets that didn't feel awkward.\n\nSo I built a tiny client-side tool to let Grok handle the pacing:",
+        "2/3 Instead of generic AI fluff, the prompt enforces a sharp opening hook, one clear idea per post, and natural transitions.",
+        "3/3 Zero servers, zero tracking—just paste your draft, pick a tone, and copy each post with one click."
+      ],
+      analytical: [
+        "1/3 Thread formatting boils down to three constraints:\n1. Hook clarity (<140 chars)\n2. Single-concept density per tweet\n3. Strict <=280 character limits",
+        "2/3 By delegating structural segmentation to Grok via structured prompts, drafting time drops by ~70% while preserving author voice.",
+        "3/3 Test the live formatter with your own notes or run Demo Mode to inspect the output structure."
+      ]
+    };
+
+    function renderTweets(tweets) {
+      const container = document.getElementById("output");
+      container.innerHTML = "";
+      tweets.forEach((text, idx) => {
+        const card = document.createElement("div");
+        card.className = "tweet-card";
+        card.innerHTML = `
+          <div class="tweet-meta">
+            <span>Post ${idx + 1} · ${text.length}/280 chars</span>
+            <button class="copy-btn" onclick="copyText(this, ${idx})">Copy</button>
+          </div>
+          <div class="tweet-body" id="tweet-${idx}"></div>
+        `;
+        card.querySelector(".tweet-body").textContent = text;
+        container.appendChild(card);
+      });
+    }
+
+    function copyText(btn, idx) {
+      const text = document.getElementById(`tweet-${idx}`).textContent;
+      navigator.clipboard.writeText(text);
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1500);
+    }
+
+    function runDemo() {
+      const tone = document.getElementById("tone").value;
+      document.getElementById("status").textContent = "Loaded instant Demo Mode preview (no API key required).";
+      renderTweets(sampleThreads[tone] || sampleThreads.builder);
+    }
+
+    async function generateThread() {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const topic = document.getElementById("topic").value.trim();
+      const model = document.getElementById("model").value;
+      const tone = document.getElementById("tone").value;
+      const status = document.getElementById("status");
+
+      if (!apiKey) {
+        status.textContent = "No API key detected — running Demo Mode instead.";
+        runDemo();
+        return;
+      }
+      if (!topic) {
+        status.textContent = "Please enter some notes or a topic first.";
+        return;
+      }
+
+      status.textContent = "Calling xAI Grok API...";
+      try {
+        const res = await fetch("https://api.x.ai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              {
+                role: "system",
+                content: `You are an expert X thread editor. Convert the user's input into a 3-to-5 post X thread in a ${tone} tone. Each post must be under 280 characters. Return ONLY a valid JSON array of strings.`
+              },
+              { role: "user", content: topic }
+            ],
+            temperature: 0.7
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "API request failed");
+        const raw = data.choices[0].message.content.trim().replace(/^```json|```$/g, "");
+        const tweets = JSON.parse(raw);
+        renderTweets(tweets);
+        status.textContent = `Generated ${tweets.length} posts via ${model}.`;
+      } catch (err) {
+        status.textContent = `Error: ${err.message} (Switched to Demo Mode fallback)`;
+        runDemo();
+      }
+    }
+
+    runDemo();
+  </script>
+</body>
+</html>
